@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="Guía bilingüe de las aplicaciones Harbour HMG Tareas y Tasks: uso, guardado y formato de datos.">
+  <title>Tareas / Tasks — Guía</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172033;
+      --muted: #647087;
+      --line: #e2e8f0;
+      --paper: #fff;
+      --canvas: #f3f6fb;
+      --blue: #315ee8;
+      --blue-dark: #2448bd;
+      --soft-blue: #edf2ff;
+      --green: #18875a;
+      --amber: #bd7900;
+      --shadow: 0 18px 50px rgb(22 34 57 / 9%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); line-height: 1.65; }
+    a { color: var(--blue-dark); text-underline-offset: 3px; }
+    .hero { padding: 48px 24px 88px; color: #fff; background: radial-gradient(ellipse at 85% 0%, #537af5 0, transparent 38%), linear-gradient(125deg, #111827, #1f315b 68%, #315ee8); }
+    .hero-inner, main, footer { width: min(1060px, 100% - 40px); margin-inline: auto; }
+    .topline { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-size: .9rem; font-weight: 750; letter-spacing: .02em; }
+    .brand-mark { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid #ffffff55; border-radius: 11px; background: #ffffff16; }
+    .language { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid #ffffff3d; border-radius: 999px; background: #11182755; }
+    .language button { min-width: 48px; padding: 7px 12px; border: 0; border-radius: 999px; color: #dbe5ff; background: transparent; font: inherit; font-size: .84rem; font-weight: 700; cursor: pointer; }
+    .language button[aria-pressed="true"] { color: #172033; background: #fff; }
+    button:focus-visible, a:focus-visible { outline: 3px solid #f5bd4f; outline-offset: 3px; }
+    .hero-copy { max-width: 760px; padding-top: 55px; }
+    .eyebrow { margin: 0 0 12px; color: #c4d2ff; font-size: .78rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(2.4rem, 7vw, 4.6rem); line-height: 1.04; letter-spacing: -.055em; }
+    .subtitle { max-width: 670px; margin: 20px 0 0; color: #e0e8ff; font-size: clamp(1.05rem, 2vw, 1.25rem); }
+    .hero-pills { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 26px; }
+    .pill { padding: 6px 11px; border: 1px solid #ffffff38; border-radius: 999px; color: #f0f4ff; background: #ffffff12; font-size: .82rem; }
+    main { position: relative; margin-top: -42px; }
+    .intro { display: grid; grid-template-columns: 1.2fr .8fr; gap: 26px; padding: 27px; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); box-shadow: var(--shadow); }
+    .intro h2 { margin: 0 0 8px; font-size: 1.17rem; }
+    .intro p { margin: 0; color: var(--muted); }
+    .file-pair { display: grid; gap: 10px; align-content: center; }
+    .file { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 12px; background: #fbfcff; }
+    .file strong { font-size: .93rem; }
+    .file span { color: var(--muted); font-size: .8rem; }
+    .contents { display: flex; flex-wrap: wrap; gap: 9px; margin: 26px 0; }
+    .contents a { padding: 8px 13px; border: 1px solid #dbe3f1; border-radius: 999px; color: #33415d; background: #fff; font-size: .88rem; font-weight: 650; text-decoration: none; }
+    .contents a:hover { border-color: #9eb2ff; color: var(--blue-dark); }
+    .section { margin: 20px 0; padding: clamp(22px, 4vw, 36px); border: 1px solid var(--line); border-radius: 20px; background: var(--paper); box-shadow: 0 8px 28px rgb(22 34 57 / 4%); scroll-margin-top: 22px; }
+    .section-head { display: flex; align-items: flex-start; gap: 15px; margin-bottom: 23px; }
+    .section-number { display: grid; flex: 0 0 40px; height: 40px; place-items: center; border-radius: 13px; color: var(--blue-dark); background: var(--soft-blue); font-size: .9rem; font-weight: 800; }
+    h2 { margin: 0; font-size: clamp(1.4rem, 3vw, 1.85rem); letter-spacing: -.03em; line-height: 1.2; }
+    h3 { margin: 24px 0 8px; font-size: 1.05rem; }
+    p { margin: 9px 0; }
+    .section-head p { margin: 6px 0 0; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+    .card { padding: 17px; border: 1px solid var(--line); border-radius: 15px; background: #fcfdff; }
+    .card h3 { margin: 0 0 6px; }
+    .card p { margin: 0; color: var(--muted); font-size: .94rem; }
+    .status-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 15px 0 20px; }
+    .status { padding: 14px 10px; border: 1px solid var(--line); border-radius: 13px; text-align: center; background: #fff; }
+    .status b { display: block; font-size: 1.35rem; }
+    .status span { color: var(--muted); font-size: .83rem; }
+    .status.pending b { color: var(--amber); }
+    .status.progress b { color: var(--blue); }
+    .status.done b { color: var(--green); }
+    ol, ul { padding-left: 1.25rem; }
+    li { margin: 6px 0; }
+    .callout { margin: 16px 0; padding: 14px 17px; border-left: 4px solid var(--blue); border-radius: 8px 13px 13px 8px; background: var(--soft-blue); }
+    .callout.warning { border-color: #d58b00; background: #fff7e8; }
+    .callout p { margin: 0; }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    code { padding: .14em .38em; border-radius: 5px; background: #eef1f7; font-size: .9em; overflow-wrap: anywhere; }
+    pre { overflow-x: auto; margin: 12px 0; padding: 17px; border: 1px solid #293653; border-radius: 13px; color: #e6edff; background: #172033; font-size: .9rem; line-height: 1.55; }
+    table { width: 100%; margin: 14px 0; border-collapse: collapse; font-size: .92rem; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: #3e4b63; background: #f7f9fc; font-size: .82rem; letter-spacing: .02em; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+    .table-wrap table { margin: 0; }
+    .lang-content[hidden] { display: none; }
+    footer { padding: 24px 0 45px; color: var(--muted); font-size: .85rem; text-align: center; }
+    @media (max-width: 700px) {
+      .hero { padding: 28px 0 72px; }
+      .hero-inner, main, footer { width: min(100% - 28px, 1060px); }
+      .hero-copy { padding-top: 43px; }
+      .intro { grid-template-columns: 1fr; padding: 21px; }
+      .grid { grid-template-columns: 1fr; }
+      .status-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .section { padding: 21px 17px; }
+      th, td { padding: 9px 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+    @media print {
+      body { background: #fff; }
+      .hero { padding: 20px 0; color: #111; background: #fff; }
+      .hero-copy { padding-top: 24px; }
+      .eyebrow, .subtitle, .pill { color: #333; }
+      .language, .contents { display: none; }
+      main { margin-top: 0; }
+      .intro, .section { box-shadow: none; break-inside: avoid; }
+      .lang-content[hidden] { display: none !important; }
+      a { color: inherit; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="topline">
+        <div class="brand"><span class="brand-mark" aria-hidden="true">✓</span><span>Tareas <span aria-hidden="true">/</span> Tasks</span></div>
+        <nav class="language" aria-label="Language / Idioma">
+          <button type="button" data-language="es" aria-pressed="true">ES</button>
+          <button type="button" data-language="en" aria-pressed="false">EN</button>
+        </nav>
+      </div>
+      <div class="hero-copy">
+        <p class="eyebrow" data-es="Guía de usuario y referencia" data-en="User guide and reference">Guía de usuario y referencia</p>
+        <h1 data-es="Tareas, en orden." data-en="Tasks, in order.">Tareas, en orden.</h1>
+        <p class="subtitle" data-es="Una guía para las dos aplicaciones Harbour HMG. Consulta cómo organizar proyectos, actualizar tareas y conservar los datos." data-en="A guide to both Harbour HMG applications. Learn how to organize projects, update tasks, and keep your data. ">Una guía para las dos aplicaciones Harbour HMG. Consulta cómo organizar proyectos, actualizar tareas y conservar los datos.</p>
+        <div class="hero-pills"><span class="pill">Harbour</span><span class="pill">HMG</span><span class="pill">ModernFlyout</span><span class="pill" data-es="Español + English" data-en="English + Spanish">Español + English</span></div>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="lang-content" data-lang-content="es">
+      <section class="intro" aria-labelledby="intro-es">
+        <div><h2 id="intro-es">Dos aplicaciones, una guía</h2><p>Las versiones comparten el diseño y el funcionamiento. La interfaz y el archivo de datos son independientes para cada idioma.</p></div>
+        <div class="file-pair"><div class="file"><strong>Tareas.hbp</strong><span>Español · tareas.dat</span></div><div class="file"><strong>Tasks.hbp</strong><span>English · task.dat</span></div></div>
+      </section>
+      <nav class="contents" aria-label="Contenido"><a href="#uso-es">Uso</a><a href="#datos-es">Archivo de datos</a><a href="#tecnica-es">Referencia técnica</a></nav>
+      <section class="section" id="uso-es">
+        <div class="section-head"><span class="section-number">01</span><div><h2>Usar la aplicación</h2><p>Organiza tareas por proyecto y actualiza su estado desde la ventana principal.</p></div></div>
+        <div class="grid">
+          <article class="card"><h3>Ventana principal</h3><p>A la izquierda está el panel con tareas agrupadas por proyecto. A la derecha se ven el título, el proyecto, el estado y la nota de la tarea seleccionada. Al iniciar, se selecciona la primera tarea disponible.</p></article>
+          <article class="card"><h3>Panel lateral</h3><p>El menú Panel permite crear, guardar, recargar o vaciar la lista; fijar, soltar u ocultar el panel; mostrar u ocultar las tareas hechas; replegar grupos; abrir Acerca de o salir.</p></article>
+        </div>
+        <h3>Indicadores de estado</h3>
+        <div class="status-list"><div class="status pending"><b>o</b><span>Pendiente</span></div><div class="status progress"><b>&gt;</b><span>En curso</span></div><div class="status done"><b>x</b><span>Hecha</span></div><div class="status"><b>-</b><span>Sin estado</span></div></div>
+        <h3>Filtros y grupos</h3><p>Los rótulos de colores del borde superior izquierdo filtran por Pendiente, En curso, Hecha o Sin estado. Un segundo clic en el filtro activo muestra todas las tareas. También se pueden ocultar o mostrar las tareas hechas. El menú limita las filas visibles; <strong>+ N mas</strong> amplía un grupo y <strong>Replegar los grupos</strong> los contrae.</p>
+        <h3>Crear y actualizar tareas</h3><ol><li>Seleccione un proyecto o una tarea.</li><li>Pulse <strong>Tarea nueva</strong>. Se agrega al proyecto seleccionado; sin selección, usa el primer proyecto o crea <em>Sin proyecto</em>.</li><li>Escriba la nota y pulse <strong>Guardar la nota</strong> para actualizarla en memoria.</li><li>Use <strong>Pendiente</strong>, <strong>En curso</strong> o <strong>Hecha</strong> para cambiar el estado.</li><li>Pulse <strong>Guardar la lista</strong> para conservar tareas, estados y notas en disco.</li></ol>
+        <div class="callout"><p>Los cambios se mantienen en memoria hasta guardar la lista. <strong>Recargar el archivo</strong> descarta los cambios no guardados. <strong>Vaciar la lista</strong> vacía la lista en memoria; guárdela después si quiere escribir ese cambio en el archivo.</p></div>
+        <p>Pase el puntero sobre los botones para ver su ayuda. La barra inferior muestra el resultado de la acción, el resumen de estados y el filtro activo.</p>
+      </section>
+      <section class="section" id="datos-es">
+        <div class="section-head"><span class="section-number">02</span><div><h2>Archivo de datos</h2><p>Un archivo de texto por aplicación, con un registro por tarea.</p></div></div>
+        <p><strong>Tareas</strong> usa <code>tareas.dat</code>; <strong>Tasks</strong> usa <code>task.dat</code>. Son archivos separados. Normalmente se guardan junto al ejecutable; al ser una ruta relativa, Windows los busca en el directorio de trabajo desde el que se inicia el programa.</p>
+        <h3>Estructura de cada línea</h3><pre>estado|proyecto|titulo|nota
+1|Taller|Medir el consumo|Anotar los mA en reposo.
+2|Casa|Llamar al seguro|Vence el mes que viene.~nPedir la carta verde.</pre>
+        <div class="table-wrap"><table><thead><tr><th>Campo</th><th>Contenido</th></tr></thead><tbody><tr><td><code>estado</code></td><td><code>1</code> pendiente, <code>2</code> en curso, <code>3</code> hecha.</td></tr><tr><td><code>proyecto</code></td><td>Nombre del proyecto que agrupa la tarea.</td></tr><tr><td><code>titulo</code></td><td>Nombre breve de la tarea.</td></tr><tr><td><code>nota</code></td><td>Texto adicional, que puede estar vacío.</td></tr></tbody></table></div>
+        <h3>Caracteres especiales</h3><div class="table-wrap"><table><thead><tr><th>En el archivo</th><th>Representa</th></tr></thead><tbody><tr><td><code>~~</code></td><td>Una tilde literal (<code>~</code>).</td></tr><tr><td><code>~p</code></td><td>El separador vertical (<code>|</code>).</td></tr><tr><td><code>~n</code></td><td>Un salto de línea dentro de un campo.</td></tr></tbody></table></div>
+        <h3>Guardar, recargar y recuperar</h3><ul><li><strong>Guardar la lista</strong> reescribe el archivo completo con los datos que están en memoria.</li><li><strong>Recargar el archivo</strong> reemplaza los datos en memoria por los registros válidos del archivo.</li><li>Las líneas incompletas y los estados distintos de <code>1</code>, <code>2</code> o <code>3</code> se omiten al cargar.</li></ul>
+        <div class="callout warning"><p><strong>Atención:</strong> si el archivo no existe, está vacío o no se puede leer, al iniciar se carga una lista de ejemplo y la aplicación intenta escribirla en el archivo. Si quiere reiniciar la lista, conserve primero una copia del archivo. Actualmente no hay una forma de distinguir una lista intencionalmente vacía de un archivo que requiere inicialización.</p></div>
+      </section>
+      <section class="section" id="tecnica-es">
+        <div class="section-head"><span class="section-number">03</span><div><h2>Referencia técnica</h2><p>Componentes principales del proyecto Harbour HMG.</p></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Archivo</th><th>Función</th></tr></thead><tbody><tr><td><code>Tareas.hbp</code></td><td>Proyecto español del IDE HMG.</td></tr><tr><td><code>Tasks.hbp</code></td><td>Proyecto equivalente en inglés.</td></tr><tr><td><code>Source/Tareas.prg</code></td><td>Ventana, acciones, filtros y persistencia de la aplicación española.</td></tr><tr><td><code>Source/Tasks.prg</code></td><td>Implementación de la interfaz en inglés.</td></tr><tr><td><code>Source/FlyoutDSL.prg</code> y <code>Include/FlyoutDSL.ch</code></td><td>Puente y cláusulas Harbour para declarar el panel ModernFlyout.</td></tr><tr><td><code>Source/FlyoutCore.c</code></td><td>Núcleo nativo del panel lateral.</td></tr><tr><td><code>Source/ToolTipText.c</code></td><td>Mantiene disponibles los textos del tooltip para el control nativo de Windows.</td></tr><tr><td><code>Tareas.hbc</code> / <code>Tasks.hbc</code></td><td>Rutas de inclusión, bibliotecas locales y fuentes C de cada proyecto.</td></tr></tbody></table></div>
+        <h3>Compilación</h3><p>Abra el archivo HBP correspondiente con el IDE Harbour HMG configurado para esa instalación. El HBP incluye las fuentes Harbour y el HBC añade los fuentes C y las rutas necesarias. En entornos con los scripts de construcción de HMG también se puede usar <code>build.bat</code> para 32 bits y <code>build64.bat</code> para 64 bits.</p>
+        <h3>Modelo de datos</h3><p>En memoria, cada tarea se representa como <code>{ titulo, estado, proyecto, nota }</code>. El panel se vuelve a construir a partir de esa colección después de cada acción. El archivo de datos persiste los campos en un orden diferente: <code>estado|proyecto|titulo|nota</code>.</p>
+        <h3>Mantenimiento</h3><ul><li>Si cambia el nombre de una ventana o control, revise también las referencias a ese nombre en las llamadas HMG y en el registro de tooltips.</li><li>Al agregar un botón con tooltip, defina el texto y reserve un slot libre para mantener su texto vivo.</li><li>Si cambia el formato de datos, actualice el serializador y el lector en conjunto y haga una copia de los `.dat` existentes.</li><li>No intercambie automáticamente <code>tareas.dat</code> y <code>task.dat</code>: son datos independientes.</li></ul>
+      </section>
+    </div>
+    <div class="lang-content" data-lang-content="en" hidden>
+      <section class="intro" aria-labelledby="intro-en">
+        <div><h2 id="intro-en">Two apps, one guide</h2><p>The two versions share the same design and behavior. Each language has its own interface and data file.</p></div>
+        <div class="file-pair"><div class="file"><strong>Tareas.hbp</strong><span>Spanish · tareas.dat</span></div><div class="file"><strong>Tasks.hbp</strong><span>English · task.dat</span></div></div>
+      </section>
+      <nav class="contents" aria-label="Contents"><a href="#use-en">Using the app</a><a href="#data-en">Data file</a><a href="#tech-en">Technical reference</a></nav>
+      <section class="section" id="use-en">
+        <div class="section-head"><span class="section-number">01</span><div><h2>Using the app</h2><p>Organize tasks by project and update their status from the main window.</p></div></div>
+        <div class="grid">
+          <article class="card"><h3>Main window</h3><p>The left panel lists tasks grouped by project. On the right, you can see the selected task’s title, project, status, and note. The first available task is selected at startup.</p></article>
+          <article class="card"><h3>Side panel</h3><p>The Panel menu lets you create, save, reload, or clear the list; pin, unpin, or hide the panel; show or hide completed tasks; collapse groups; open About; or exit.</p></article>
+        </div>
+        <h3>Status markers</h3>
+        <div class="status-list"><div class="status pending"><b>o</b><span>Pending</span></div><div class="status progress"><b>&gt;</b><span>In progress</span></div><div class="status done"><b>x</b><span>Done</span></div><div class="status"><b>-</b><span>No status</span></div></div>
+        <h3>Filters and groups</h3><p>The colored labels at the upper left filter by Pending, In progress, Done, or No status. Click the active filter again to show all tasks. You can also show or hide completed tasks. The menu limits the number of visible rows; <strong>+ N more</strong> expands a group, and <strong>Collapse groups</strong> closes them.</p>
+        <h3>Create and update tasks</h3><ol><li>Select a project or a task.</li><li>Click <strong>New task</strong>. It is added to the selected task’s project; with no selection, the first existing project is used or <em>No project</em> is created.</li><li>Enter a note and click <strong>Save note</strong> to update it in memory.</li><li>Use <strong>Pending</strong>, <strong>In progress</strong>, or <strong>Done</strong> to change the selected task’s status.</li><li>Click <strong>Save list</strong> to keep tasks, statuses, and notes on disk.</li></ol>
+        <div class="callout"><p>Changes remain in memory until you save the list. <strong>Reload file</strong> discards unsaved changes. <strong>Clear list</strong> clears the in-memory list; save afterward if you want to write that change to disk.</p></div>
+        <p>Hover over buttons to see their help text. The bottom status line shows the action result, status summary, and active filter.</p>
+      </section>
+      <section class="section" id="data-en">
+        <div class="section-head"><span class="section-number">02</span><div><h2>Data file</h2><p>One plain text file per app, with one record per task.</p></div></div>
+        <p><strong>Tareas</strong> uses <code>tareas.dat</code>; <strong>Tasks</strong> uses <code>task.dat</code>. These files are separate. They are normally kept beside the executable; because the configured path is relative, Windows looks in the working directory from which the app was started.</p>
+        <h3>Line structure</h3><pre>status|project|title|note
+1|Workshop|Measure power use|Record the idle mA.
+2|Home|Call the insurer|Policy expires next month.~nRequest the green card.</pre>
+        <div class="table-wrap"><table><thead><tr><th>Field</th><th>Contents</th></tr></thead><tbody><tr><td><code>status</code></td><td><code>1</code> pending, <code>2</code> in progress, <code>3</code> done.</td></tr><tr><td><code>project</code></td><td>Name of the project that groups the task.</td></tr><tr><td><code>title</code></td><td>Short task name.</td></tr><tr><td><code>note</code></td><td>Additional text; may be empty.</td></tr></tbody></table></div>
+        <h3>Special characters</h3><div class="table-wrap"><table><thead><tr><th>In the file</th><th>Represents</th></tr></thead><tbody><tr><td><code>~~</code></td><td>A literal tilde (<code>~</code>).</td></tr><tr><td><code>~p</code></td><td>The vertical separator (<code>|</code>).</td></tr><tr><td><code>~n</code></td><td>A line break inside a field.</td></tr></tbody></table></div>
+        <h3>Saving, reloading, and recovery</h3><ul><li><strong>Save list</strong> rewrites the entire file with the data currently in memory.</li><li><strong>Reload file</strong> replaces in-memory data with valid records from the file.</li><li>Incomplete lines and statuses other than <code>1</code>, <code>2</code>, or <code>3</code> are skipped when loading.</li></ul>
+        <div class="callout warning"><p><strong>Important:</strong> if the file is missing, empty, or cannot be read, startup loads a sample list and attempts to write it to the file. Keep a backup before resetting the list. The current format cannot distinguish an intentionally empty list from a file that needs initialization.</p></div>
+      </section>
+      <section class="section" id="tech-en">
+        <div class="section-head"><span class="section-number">03</span><div><h2>Technical reference</h2><p>Main components of the Harbour HMG project.</p></div></div>
+        <div class="table-wrap"><table><thead><tr><th>File</th><th>Purpose</th></tr></thead><tbody><tr><td><code>Tareas.hbp</code></td><td>Spanish HMG IDE project.</td></tr><tr><td><code>Tasks.hbp</code></td><td>English project.</td></tr><tr><td><code>Source/Tareas.prg</code></td><td>Window, actions, filters, and persistence for the Spanish app.</td></tr><tr><td><code>Source/Tasks.prg</code></td><td>English interface implementation.</td></tr><tr><td><code>Source/FlyoutDSL.prg</code> and <code>Include/FlyoutDSL.ch</code></td><td>Harbour bridge and clauses for declaring the ModernFlyout panel.</td></tr><tr><td><code>Source/FlyoutCore.c</code></td><td>Native side-panel core.</td></tr><tr><td><code>Source/ToolTipText.c</code></td><td>Keeps tooltip text available to the native Windows control.</td></tr><tr><td><code>Tareas.hbc</code> / <code>Tasks.hbc</code></td><td>Include paths, local libraries, and C sources for each project.</td></tr></tbody></table></div>
+        <h3>Building</h3><p>Open the matching HBP file with the Harbour HMG IDE configured for that installation. The HBP includes Harbour sources and the HBC adds C sources and required paths. In environments with HMG build scripts, use <code>build.bat</code> for 32-bit or <code>build64.bat</code> for 64-bit builds.</p>
+        <h3>Data model</h3><p>In memory, each task is represented as <code>{ title, status, project, note }</code>. The panel is rebuilt from this collection after each action. The data file stores the fields in a different order: <code>status|project|title|note</code>.</p>
+        <h3>Maintenance</h3><ul><li>If a window or control name changes, also check HMG references and tooltip registration that use that name.</li><li>When adding a button tooltip, define its text and reserve an unused slot to keep the text alive.</li><li>If the data format changes, update the serializer and reader together, and back up existing `.dat` files.</li><li>Do not automatically swap <code>tareas.dat</code> and <code>task.dat</code>; they hold separate data.</li></ul>
+      </section>
+    </div>
+  </main>
+  <footer><span data-es="Documentación del proyecto Tareas / Tasks · Harbour HMG" data-en="Tareas / Tasks project documentation · Harbour HMG">Documentación del proyecto Tareas / Tasks · Harbour HMG</span></footer>
+  <script>
+    (() => {
+      const buttons = [...document.querySelectorAll('[data-language]')];
+      const sections = [...document.querySelectorAll('[data-lang-content]')];
+      const translated = [...document.querySelectorAll('[data-es][data-en]')];
+      function setLanguage(language) {
+        document.documentElement.lang = language;
+        sections.forEach(section => { section.hidden = section.dataset.langContent !== language; });
+        translated.forEach(element => { element.textContent = element.dataset[language]; });
+        buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.language === language)));
+        document.title = language === 'es' ? 'Tareas / Tasks — Guía' : 'Tareas / Tasks — Guide';
+        try { localStorage.setItem('tareas-doc-language', language); } catch (_) { /* Storage may be disabled for local files. */ }
+      }
+      buttons.forEach(button => button.addEventListener('click', () => setLanguage(button.dataset.language)));
+      let initial = 'es';
+      try { if (localStorage.getItem('tareas-doc-language') === 'en') initial = 'en'; } catch (_) { /* Default to Spanish. */ }
+      setLanguage(initial);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,332 @@
+--- a/Source/FlyoutCore.c
++++ b/Source/FlyoutCore.c
+@@ -48,6 +48,8 @@
+ 
+ static void MF_RegisterClasses   ( void );
+ 
++static void MF_UnregisterClasses ( void );
++
+ static void MF_CreateWindows     ( HWND );
+ 
+ static void MF_DestroyWindows    ( void );
+@@ -228,53 +230,117 @@
+ /*                  REGISTRO DE CLASES                                    */
+ /*-------------------------------------------------------------*/
+ 
++/* Las brushes de fondo de clase NO las copia RegisterClassExA ni las destruye
++ * Windows: sin guardarlas se perdia una por registro, y si la clase ya existia
++ * (FLYOUT_INIT tras FLYOUT_END en la misma sesion) el registro fallaba en
++ * silencio y se perdia otra. Se crean una sola vez, se reutilizan y se liberan
++ * en MF_UnregisterClasses(), que llama FLYOUT_END. Ojo: si entre dos ciclos
++ * cambia el tema, la brush de clase conserva el color del primer registro. */
++
++static HBRUSH s_hbrSidebar = NULL;
++static HBRUSH s_hbrPanel   = NULL;
++
+ static void MF_RegisterClasses( void )
+ {
+     WNDCLASSEXA wc;
+ 
+-    ZeroMemory(
+-        &wc,
+-        sizeof( wc ) );
++    /* GetClassInfoExA evita registrar dos veces la misma clase (el segundo
++     * RegisterClassExA fallaria con ERROR_CLASS_ALREADY_EXISTS y la brush
++     * nueva quedaria perdida). */
++
++    if( ! GetClassInfoExA(
++                GetModuleHandle( NULL ),
++                MF_CLASS_SIDEBAR,
++                &wc ) )
++    {
++        ZeroMemory(
++            &wc,
++            sizeof( wc ) );
++
++        wc.cbSize        = sizeof( wc );
++        wc.style         = CS_HREDRAW | CS_VREDRAW;
++        wc.hInstance     = GetModuleHandle( NULL );
++        wc.hCursor       = LoadCursor(
++                                NULL,
++                                IDC_ARROW );
+ 
+-    wc.cbSize        = sizeof( wc );
+-    wc.style         = CS_HREDRAW | CS_VREDRAW;
+-    wc.hInstance     = GetModuleHandle( NULL );
+-    wc.hCursor       = LoadCursor(
+-                            NULL,
+-                            IDC_ARROW );
+-
+-    wc.hbrBackground =
+-        CreateSolidBrush(
+-            gFlyout.Theme.clrSidebar );
++        if( s_hbrSidebar == NULL )
++            s_hbrSidebar =
++                CreateSolidBrush(
++                    gFlyout.Theme.clrSidebar );
+ 
+-    wc.lpfnWndProc   = SidebarProc;
++        wc.hbrBackground = s_hbrSidebar;
+ 
+-    wc.lpszClassName = MF_CLASS_SIDEBAR;
++        wc.lpfnWndProc   = SidebarProc;
+ 
+-    RegisterClassExA(
+-        &wc );
++        wc.lpszClassName = MF_CLASS_SIDEBAR;
+ 
+-    ZeroMemory(
+-        &wc,
+-        sizeof( wc ) );
++        RegisterClassExA(
++            &wc );
++    }
++
++    if( ! GetClassInfoExA(
++                GetModuleHandle( NULL ),
++                MF_CLASS_PANEL,
++                &wc ) )
++    {
++        ZeroMemory(
++            &wc,
++            sizeof( wc ) );
++
++        wc.cbSize        = sizeof( wc );
++        wc.style         = CS_HREDRAW | CS_VREDRAW;
++        wc.hInstance     = GetModuleHandle( NULL );
++        wc.hCursor       = LoadCursor(
++                                NULL,
++                                IDC_ARROW );
++
++        if( s_hbrPanel == NULL )
++            s_hbrPanel =
++                CreateSolidBrush(
++                    gFlyout.Theme.clrPanel );
+ 
+-    wc.cbSize        = sizeof( wc );
+-    wc.style         = CS_HREDRAW | CS_VREDRAW;
+-    wc.hInstance     = GetModuleHandle( NULL );
+-    wc.hCursor       = LoadCursor(
+-                            NULL,
+-                            IDC_ARROW );
+-
+-    wc.hbrBackground =
+-        CreateSolidBrush(
+-            gFlyout.Theme.clrPanel );
++        wc.hbrBackground = s_hbrPanel;
+ 
+-    wc.lpfnWndProc   = PanelProc;
++        wc.lpfnWndProc   = PanelProc;
+ 
+-    wc.lpszClassName = MF_CLASS_PANEL;
++        wc.lpszClassName = MF_CLASS_PANEL;
+ 
+-    RegisterClassExA(
+-        &wc );
++        RegisterClassExA(
++            &wc );
++    }
++}
++
++/*-------------------------------------------------------------*/
++
++static void MF_UnregisterClasses( void )
++{
++    HINSTANCE hInst =
++        GetModuleHandle( NULL );
++
++    UnregisterClassA(
++        MF_CLASS_SIDEBAR,
++        hInst );
++
++    UnregisterClassA(
++        MF_CLASS_PANEL,
++        hInst );
++
++    if( s_hbrSidebar != NULL )
++    {
++        DeleteObject(
++            s_hbrSidebar );
++
++        s_hbrSidebar = NULL;
++    }
++
++    if( s_hbrPanel != NULL )
++    {
++        DeleteObject(
++            s_hbrPanel );
++
++        s_hbrPanel = NULL;
++    }
+ }
+ 
+ /*-------------------------------------------------------------*/
+@@ -820,6 +886,18 @@
+ 
+ static void MF_StartOpen( void )
+ {
++    /* El auto-ocultado lo arma el WM_MOUSELEAVE del panel y solo lo desarmaba
++     * el WM_MOUSEMOVE del panel: si el cursor pasaba del panel a la barra con
++     * el panel ya visible, el timer seguia vivo y a los 800 ms cerraba el
++     * panel con el cursor quieto sobre la franja, que no reabria hasta salir
++     * y volver a entrar. Va ANTES de las guardas de estado porque justo en
++     * MF_STATE_VISIBLE es donde se da el caso (matar un timer inexistente es
++     * inofensivo). */
++
++    KillTimer(
++        gFlyout.hMain,
++        MF_TIMER_AUTOHIDE );
++
+     if( gFlyout.State == MF_STATE_VISIBLE )
+         return;
+ 
+@@ -1701,6 +1779,7 @@
+             PAINTSTRUCT ps;
+             HDC hdc;
+             RECT rc;
++            HBRUSH hbr;
+ 
+             /* MEDICION 15 (2026-10-22): la barra es SOLO la zona de captacion.
+              * Antes de aqui pintaba un rotulo "≡" con TextOutA( hdc, 18, 20,
+@@ -1719,11 +1798,21 @@
+                         hWnd,
+                         &rc );
+ 
++            /* La brush se destruye despues de pintar: con CreateSolidBrush
++             * dentro del FillRect se perdia una por cada repintado (el limite
++             * de Windows es ~10.000 handles GDI por proceso). */
++
++            hbr =
++                CreateSolidBrush(
++                    gFlyout.Theme.clrSidebar );
++
+             FillRect(
+                 hdc,
+                 &rc,
+-                CreateSolidBrush(
+-                    gFlyout.Theme.clrSidebar ) );
++                hbr );
++
++            DeleteObject(
++                hbr );
+ 
+             EndPaint(
+                 hWnd,
+@@ -2369,6 +2458,7 @@
+             PAINTSTRUCT ps;
+             HDC hdc;
+             RECT rc;
++            HBRUSH hbr;
+             HPEN hPen;
+             HPEN hOldPen;
+             /* El ancho del buffer es el peor caso del formato que pueda venir:
+@@ -2386,11 +2476,20 @@
+                         hWnd,
+                         &rc );
+ 
++            /* Misma fuga que en la barra: la brush se destruye despues de
++             * pintar. */
++
++            hbr =
++                CreateSolidBrush(
++                    gFlyout.Theme.clrPanel );
++
+             FillRect(
+                 hdc,
+                 &rc,
+-                CreateSolidBrush(
+-                    gFlyout.Theme.clrPanel ) );
++                hbr );
++
++            DeleteObject(
++                hbr );
+ 
+             hPen =
+                 CreatePen(
+@@ -2914,6 +3013,8 @@
+ 
+     MF_DestroyWindows();
+ 
++    MF_UnregisterClasses();
++
+     MF_Reset();
+ 
+ }
+--- a/Tareas.prg
++++ b/Tareas.prg
+@@ -59,7 +59,6 @@
+ 
+ 
+ FUNCTION Main()
+-altd()
+    SET TOOLTIPFORECOLOR { 0, 0, 0 }
+ 
+    SET DEFAULT ICON TO "Tareas"
+@@ -1349,10 +1348,18 @@
+ 
+ FUNCTION Desescapa( texto )
+ 
++   && Primero se apartan los "~~" (que son "~" literal). Con el orden viejo,
++   && un "~n" o "~p" que el usuario escribio como texto (guardado como "~~n"
++   && o "~~p") se expandia igual a nueva linea o pipe: "~~n" terminaba en
++   && "~" + CRLF y la nota se corrompia al recargar tareas.dat. CHR( 1 ) es
++   && un marcador que Escapa nunca produce y el texto real casi no puede
++   && contener.
++
++   texto := StrTran( texto, "~~", CHR( 1 ) )
+    texto := StrTran( texto, "~n", CHR( 13 ) + CHR( 10 ) )
+    texto := StrTran( texto, "~p", "|" )
+ 
+-RETURN StrTran( texto, "~~", "~" )
++RETURN StrTran( texto, CHR( 1 ), "~" )
+ 
+ 
+ FUNCTION Semilla()
+--- a/Source/ToolTipText.c
++++ b/Source/ToolTipText.c
+@@ -19,6 +19,7 @@
+    int slot = hb_parni( 4 ) - 1;
+    size_t chars;
+    TCHAR *text;
++   TCHAR *old;
+    TOOLINFO toolInfo;
+    LRESULT result;
+ 
+@@ -33,8 +34,12 @@
+    text = (TCHAR *) hb_xgrab( chars * sizeof( TCHAR ) );
+    _tcscpy( text, source );
+ 
+-   if( s_taskToolTips[ slot ] != NULL )
+-      hb_xfree( s_taskToolTips[ slot ] );
++   /* El texto viejo se libera DESPUES de re-apuntar el tooltip. El control
++    * solo guarda el puntero, asi que liberarlo antes lo dejaba leyendo
++    * memoria ya devuelta (use-after-free). Y la consulta GETTOOLINFO se hace
++    * con lpszText en NULL: si ya venia apuntando al texto nuevo, comctl32
++    * puede copiar el texto viejo encima del nuevo antes del SET. */
++   old = s_taskToolTips[ slot ];
+    s_taskToolTips[ slot ] = text;
+ 
+    ZeroMemory( &toolInfo, sizeof( toolInfo ) );
+@@ -42,12 +47,21 @@
+    toolInfo.uFlags = TTF_SUBCLASS | TTF_IDISHWND;
+    toolInfo.hwnd = GetParent( hControl );
+    toolInfo.uId = (UINT_PTR) hControl;
+-   toolInfo.lpszText = text;
++   toolInfo.lpszText = NULL;
+ 
+    if( SendMessage( hToolTip, TTM_GETTOOLINFO, 0, (LPARAM) &toolInfo ) )
++   {
++      toolInfo.lpszText = text;
+       result = SendMessage( hToolTip, TTM_SETTOOLINFO, 0, (LPARAM) &toolInfo );
++   }
+    else
++   {
++      toolInfo.lpszText = text;
+       result = SendMessage( hToolTip, TTM_ADDTOOL, 0, (LPARAM) &toolInfo );
++   }
++
++   if( old != NULL )
++      hb_xfree( old );
+ 
+    hb_retl( result != 0 );
+ }

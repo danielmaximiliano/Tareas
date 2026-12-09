@@ -1,0 +1,29 @@
+--- /tmp/Tasks-original.prg	2026-12-08 23:05:31.982380348 -0300
++++ Tasks-fixed.prg	2026-12-08 23:05:25.980851764 -0300
+@@ -61,7 +61,6 @@
+ 
+ 
+ FUNCTION Main()
+-**AltD()
+    SET TOOLTIPFORECOLOR { 0, 0, 0 }
+ 
+    SET DEFAULT ICON TO "Tasks"
+@@ -1364,10 +1363,17 @@
+ 
+ FUNCTION UnescapeField( text )
+ 
++   && First set aside the "~~" pairs (a literal "~"). With the old order,
++   && a "~n" or "~p" the user typed as text (saved as "~~n" or "~~p") was
++   && expanded like a real newline or pipe: "~~n" ended up as "~" + CRLF
++   && and the note got corrupted when task.dat was reloaded. CHR( 1 ) is
++   && a marker EscapeField never produces and real text can hardly hold.
++
++   text := StrTran( text, "~~", CHR( 1 ) )
+    text := StrTran( text, "~n", CHR( 13 ) + CHR( 10 ) )
+    text := StrTran( text, "~p", "|" )
+ 
+-RETURN StrTran( text, "~~", "~" )
++RETURN StrTran( text, CHR( 1 ), "~" )
+ 
+ 
+ FUNCTION SeedTasks()

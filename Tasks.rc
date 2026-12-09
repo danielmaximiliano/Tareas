@@ -1,0 +1,13 @@
+// Tasks.rc -- recursos del proyecto, para el build.bat / build64.bat de HMG.
+//
+// El build raiz concatena resources\<hmg32|hmg64>.rc + "Tasks.rc" +
+// resources\filler, lo pasa por windres a _temp.o, y hmg32.hbc / hmg64.hbc lo
+// piden con  sources=${hb_curdir}_temp.o
+// Sin este archivo el copy /b falla y _temp.o sale de lo que hubo antes: los
+// tres demos de este arbol venian compilando exactamente asi, sin .rc propio.
+//
+// El icono de la app es task.ico (48x48, 32 bpp, una sola entrada), generada
+// por el usuario. HMG lo busca por NOMBRE: RegisterWindow hace LoadIcon(hInst,
+// nombre) en c_windows.c:548 y solo si falla cae en IDI_APPLICATION, asi que el
+// nombre de aca y el SET DEFAULT ICON TO del .prg tienen que ser el mismo texto.
+Task   ICON      Resource\Task.ico

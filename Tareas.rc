@@ -1,0 +1,10 @@
+// Tareas.rc -- recursos del proyecto, para el build.bat / build64.bat de HMG.
+//
+// El build raiz concatena resources\<hmg32|hmg64>.rc + "Tareas.rc" +
+// resources\filler, lo pasa por windres a _temp.o, y hmg32.hbc / hmg64.hbc lo
+// piden con  sources=${hb_curdir}_temp.o
+// Sin este archivo el copy /b falla y _temp.o sale de lo que hubo antes: los
+// tres demos de este arbol venian compilando exactamente asi, sin .rc propio.
+//
+// Todavia no hay recurso declarado (ni icono ni bitmaps del proyecto).
+Tareas   ICON      Resource\Task.ico

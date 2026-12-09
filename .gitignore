@@ -1,0 +1,13 @@
+# Build and IDE session artifacts
+.hbmk/
+.workspace/
+*.exe
+*.a
+*.dll
+*.o
+*.obj
+*.log
+*.bak
+
+# Local analysis document, not part of the sample project
+libdwmapi_summary_v2.docx
