@@ -220,7 +220,7 @@
         try { localStorage.setItem('tareas-doc-language', language); } catch (_) { /* Storage may be disabled for local files. */ }
       }
       buttons.forEach(button => button.addEventListener('click', () => setLanguage(button.dataset.language)));
-      let initial = 'es';
+      let initial = new URLSearchParams(window.location.search).get('lang') === 'en' ? 'en' : 'es';
       try { if (localStorage.getItem('tareas-doc-language') === 'en') initial = 'en'; } catch (_) { /* Default to Spanish. */ }
       setLanguage(initial);
     })();
